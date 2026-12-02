@@ -7,6 +7,25 @@ Las entradas marcadas **no publicada** nunca llegaron a salir: no hay etiqueta
 de Git ni `VERSION_NAME` que las respalde. Su trabajo se recoge dentro de la
 versión publicada que sí lo incorporó.
 
+## [0.16.1] - 2026-12-02
+
+Etiqueta `v0.16.1` · commit `daf0062` ("fix(finance): open monthly budget dialog directly on home screen without redirecting")
+
+### Corregido
+- **Presupuesto mensual**: el diálogo para fijarlo, editarlo o eliminarlo se abre directamente en Inicio y en Resumen, sin redirigir a la pestaña Presupuestos.
+- **Historial**: los movimientos del mismo día se ordenan por hora de creación (el más reciente primero), no por id.
+- **Ritmo del presupuesto**: la tarjeta muestra también el presupuesto del mes y lo disponible; el botón de editar es ahora un ícono.
+
+### Cambiado
+- **Presupuestos**: se retiró el selector Mes/Semestre; la pantalla queda en modo mensual. Los botones "Fijar presupuesto" / "Editar presupuesto" y "Copiar del mes anterior" quedan juntos.
+- **Íconos de categorías**: círculos con íconos representativos en Resumen y en las filas de movimientos, con mapeo por nombre y clave de categoría.
+- **Identidad visual**: nuevo ícono adaptativo (incluye versión monocromática), ícono de notificación simplificado y colores de splash actualizados.
+
+### Pruebas
+- 237 pruebas unitarias en verde (`./gradlew :app:testDebugUnitTest`), 1 omitida.
+
+---
+
 ## [0.16.0] - 2026-11-02
 
 Etiqueta `v0.16.0` · commit `5eb8b1b` ("feat: presupuestos con mes actual, resumen asignado, deshacer y ayuda en montos")
