@@ -13,6 +13,7 @@ import com.example.campuspocket.feature.finance.domain.PaymentDomain
 import com.example.campuspocket.feature.finance.domain.repository.FinanceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,7 +49,7 @@ data class SummaryUiState(
 @HiltViewModel
 class SummaryViewModel @Inject constructor(
     computeAccountBalances: ComputeAccountBalances,
-    financeRepository: FinanceRepository
+    private val financeRepository: FinanceRepository
 ) : ViewModel() {
 
     /** Emite la fecha actual y se vuelve a emitir al cambiar de día (revisa cada minuto). */
@@ -147,4 +148,19 @@ class SummaryViewModel @Inject constructor(
             isLoading = false
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SummaryUiState())
+
+    fun saveMonthlyBudget(amountCents: Long) {
+        if (amountCents <= 0L) return
+        viewModelScope.launch {
+            val month = YearMonth.from(LocalDate.now()).toString()
+            financeRepository.upsertMonthlyBudget(month, amountCents)
+        }
+    }
+
+    fun deleteMonthlyBudget() {
+        viewModelScope.launch {
+            val month = YearMonth.from(LocalDate.now()).toString()
+            financeRepository.deleteMonthlyBudget(month)
+        }
+    }
 }

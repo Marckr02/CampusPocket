@@ -15,13 +15,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Warning
+import com.example.campuspocket.core.designsystem.components.RoundIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -110,10 +113,13 @@ internal fun PaceGaugeCard(
                     .weight(1f)
                     .semantics { heading() }
             )
-            CampusTextButton(
-                text = stringResource(R.string.budget_total_edit),
+            RoundIconButton(
+                icon = Icons.Filled.Edit,
+                contentDescription = stringResource(R.string.budget_total_edit),
                 onClick = onEditBudget,
-                contentColor = ext.lime
+                containerColor = Color.Transparent,
+                contentColor = ext.lime,
+                size = 40.dp
             )
         }
 
@@ -132,6 +138,19 @@ internal fun PaceGaugeCard(
             )
         }
 
+        Row(modifier = Modifier.fillMaxWidth()) {
+            PaceLegend(
+                label = stringResource(R.string.budget_total_month),
+                amountCents = pace.budgetCents,
+                modifier = Modifier.weight(1f)
+            )
+            PaceLegend(
+                label = stringResource(R.string.budget_available),
+                amountCents = pace.budgetCents - pace.spentCents,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             PaceLegend(
                 label = stringResource(R.string.finance_pace_spent_label),

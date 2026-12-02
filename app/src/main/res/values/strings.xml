@@ -225,6 +225,7 @@
     <string name="budget_amount">Monto presupuestado</string>
     <string name="budget_spent">Gastado</string>
     <string name="budget_remaining">Restante</string>
+    <string name="budget_available">Disponible</string>
     <string name="budget_copy_previous">Copiar del mes anterior</string>
     <string name="budget_copied_previous_success">Se copiaron %1$d presupuestos del mes anterior</string>
     <string name="budget_copied_previous_empty">No hay presupuestos en el mes anterior para copiar</string>

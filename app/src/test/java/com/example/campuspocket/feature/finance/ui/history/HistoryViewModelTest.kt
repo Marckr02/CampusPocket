@@ -54,7 +54,7 @@ class HistoryViewModelTest {
         val vm = HistoryViewModel(newRepo(all))
         advanceUntilIdle()
 
-        assertEquals(listOf(2L, 1L, 3L), vm.uiState.value.transactions.map { it.id })
+        assertEquals(listOf(2L, 3L, 1L), vm.uiState.value.transactions.map { it.id })
     }
 
     @Test

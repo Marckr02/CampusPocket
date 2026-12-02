@@ -48,6 +48,7 @@ import com.example.campuspocket.core.designsystem.components.RoundIconButton
 import com.example.campuspocket.core.designsystem.components.UnderlinedTabRow
 import com.example.campuspocket.core.designsystem.extended
 import com.example.campuspocket.feature.finance.data.TransactionType
+import com.example.campuspocket.feature.finance.ui.budgets.MonthlyBudgetEditDialog
 import com.example.campuspocket.feature.finance.ui.accounts.AccountsViewModel
 import com.example.campuspocket.feature.finance.ui.budgets.BudgetsViewModel
 import com.example.campuspocket.feature.finance.ui.budgets.budgetItems
@@ -185,18 +186,35 @@ fun FinanceHomeScreen(
         }
 
         item(key = "ritmo") {
+            var showEditDialog by remember { mutableStateOf(false) }
             Box(Modifier.padding(horizontal = 20.dp)) {
                 val pace = summary.pace
                 if (pace == null) {
                     BudgetPaceSuggestionCard(
-                        onDefineBudget = { selectTab(FinanceTab.BUDGETS) }
+                        onDefineBudget = { showEditDialog = true }
                     )
                 } else {
                     PaceGaugeCard(
                         pace = pace,
-                        onEditBudget = { selectTab(FinanceTab.BUDGETS) }
+                        onEditBudget = { showEditDialog = true }
                     )
                 }
+            }
+            if (showEditDialog) {
+                MonthlyBudgetEditDialog(
+                    amountCents = summary.pace?.budgetCents,
+                    onDismiss = { showEditDialog = false },
+                    onSave = { cents ->
+                        summaryViewModel.saveMonthlyBudget(cents)
+                        showEditDialog = false
+                    },
+                    onDelete = if (summary.pace?.budgetCents != null) {
+                        {
+                            summaryViewModel.deleteMonthlyBudget()
+                            showEditDialog = false
+                        }
+                    } else null
+                )
             }
         }
 

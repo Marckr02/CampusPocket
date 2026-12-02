@@ -110,6 +110,7 @@ import androidx.compose.ui.unit.dp
 import com.example.campuspocket.R
 import com.example.campuspocket.core.designsystem.CampusNumeralSmall
 import com.example.campuspocket.core.designsystem.CampusOverline
+import com.example.campuspocket.core.designsystem.CategoryIcons
 import com.example.campuspocket.core.designsystem.PillShape
 import com.example.campuspocket.core.designsystem.ShapeChip
 import com.example.campuspocket.core.designsystem.ShapeControl
@@ -1026,11 +1027,11 @@ fun TransactionRow(
                 .background(iconColor),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = iconText.take(1).uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = onIconColor,
-                modifier = Modifier.clearAndSetSemantics {}
+            Icon(
+                painter = painterResource(CategoryIcons.getIconRes(iconText)),
+                contentDescription = null, // decorativo
+                tint = onIconColor,
+                modifier = Modifier.size(20.dp)
             )
         }
         Spacer(Modifier.width(12.dp))

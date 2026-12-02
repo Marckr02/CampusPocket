@@ -120,6 +120,10 @@ class HistoryViewModel @Inject constructor(
                     f.query.isBlank() ||
                         it.description?.contains(f.query.trim(), ignoreCase = true) == true
                 }
-                .sortedWith(compareByDescending<Transaction> { it.date }.thenBy { it.id ?: 0L })
+                .sortedWith(
+                    compareByDescending<Transaction> { it.date }
+                        .thenByDescending { it.createdAt }
+                        .thenByDescending { it.id ?: 0L }
+                )
     }
 }

@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Silueta blanca del búho para las notificaciones (24 dp). -->
+<!-- Silueta blanca del búho para las notificaciones (24 dp), simplificada sin detalles finos. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M4,4 L7.2,5.4 L9.1,5 C10.2,6.2 13.8,6.2 14.9,5 L16.8,5.4 L20,4 L20,12 C20,17.2 16.8,20.2 12,21 C7.2,20.2 4,17.2 4,12 Z M8,10 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z M12,10 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+    <group
+        android:scaleX="0.222222"
+        android:scaleY="0.222222">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M39.804,33.7505H68.196L74.28,30.3185C74.956,29.9025 75.294,30.0845 75.294,30.8645L74.904,37.4165C76.854,39.4445 77.946,42.0965 77.946,45.2945V66.3545C77.946,72.7505 72.798,77.8985 66.402,77.8985H41.598C35.202,77.8985 30.054,72.7505 30.054,66.3545V45.2945C30.054,42.0965 31.146,39.4445 33.096,37.4165L32.706,30.8645C32.706,30.0845 33.044,29.9025 33.72,30.3185L39.804,33.7505ZM51.66,48.8045C51.66,53.3708 47.9582,57.0725 43.392,57.0725C38.8257,57.0725 35.124,53.3708 35.124,48.8045C35.124,44.2382 38.8257,40.5365 43.392,40.5365C47.9582,40.5365 51.66,44.2382 51.66,48.8045ZM72.876,48.8045C72.876,53.3708 69.1742,57.0725 64.608,57.0725C60.0417,57.0725 56.34,53.3708 56.34,48.8045C56.34,44.2382 60.0417,40.5365 64.608,40.5365C69.1742,40.5365 72.876,44.2382 72.876,48.8045Z" />
+    </group>
 </vector>

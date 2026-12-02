@@ -150,28 +150,6 @@ fun LazyListScope.budgetItems(
         }
     }
 
-    item(key = "budget_mode", contentType = "mode") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(false, true).forEach { semester ->
-                CampusChip(
-                    label = stringResource(
-                        if (semester) R.string.budget_semester else R.string.budget_month
-                    ),
-                    selected = state.semesterMode == semester,
-                    onClick = {
-                        if (state.semesterMode != semester) viewModel.toggleSemesterMode()
-                    },
-                    role = Role.RadioButton
-                )
-            }
-        }
-    }
-
     if (state.isLoading) {
         item(key = "budget_loading", contentType = "loading") {
             ShimmerCard(
@@ -187,97 +165,123 @@ fun LazyListScope.budgetItems(
     val withBudget = state.rows.filter { it.budgetCents != null }
     val withoutBudget = state.rows.filter { it.budgetCents == null }
 
-    item(key = "budget_categories_action", contentType = "action") {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
-            CampusChip(
-                label = stringResource(R.string.finance_categories),
-                selected = false,
-                onClick = onManageCategories
-            )
-        }
-    }
-
-    if (!state.semesterMode) {
-        item(key = "budget_copy_previous", contentType = "action") {
-            val snackbarHost = LocalSnackbarHost.current
-            val coroutineScope = rememberCoroutineScope()
-            val resources = LocalContext.current.resources
-            val undoLabel = stringResource(R.string.snackbar_undo)
-            CampusButton(
-                text = stringResource(R.string.budget_copy_previous),
-                onClick = {
-                    coroutineScope.launch {
-                        val result = viewModel.copyFromPreviousMonth()
-                        val source = result.sourceMonth?.let { monthLabel(it) }
-                        val message = when {
-                            source == null ->
-                                resources.getString(R.string.budget_copy_no_source)
-                            result.categoriesCopied == 0 && !result.totalCopied ->
-                                resources.getString(R.string.budget_copy_nothing_new, source)
-                            result.totalCopied && result.categoriesCopied > 0 ->
-                                resources.getString(R.string.budget_copy_done_both, result.categoriesCopied, source)
-                            result.totalCopied ->
-                                resources.getString(R.string.budget_copy_done_total, source)
-                            else ->
-                                resources.getString(R.string.budget_copy_done_categories, result.categoriesCopied, source)
-                        }
-                        if (result.categoriesCopied > 0 || result.totalCopied) {
-                            if (snackbarHost.showUndoSnackbar(message, undoLabel)) {
-                                viewModel.undoCopy(result)
-                            }
-                        } else {
-                            snackbarHost.showSnackbar(message)
-                        }
-                    }
-                },
-                style = CampusButtonStyle.SECONDARY,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-            )
-        }
-    }
-
-    if (!state.semesterMode) {
-        item(key = "budget_pace", contentType = "pace") {
-            var showTotalBudgetDialog by remember { mutableStateOf(false) }
-            Box(Modifier.padding(horizontal = 20.dp)) {
-                val pace = state.pace
-                if (pace != null) {
-                    BudgetPaceCard(
-                        pace = pace,
-                        onEditBudget = { showTotalBudgetDialog = true }
-                    )
-                } else {
-                    MonthlyBudgetCard(
-                        amountCents = state.monthlyBudgetCents,
-                        spentCents = state.totalSpentCents,
-                        onClick = { showTotalBudgetDialog = true }
-                    )
-                }
-            }
-            if (showTotalBudgetDialog) {
-                MonthlyBudgetEditDialog(
+    item(key = "budget_pace", contentType = "pace") {
+        var showTotalBudgetDialog by remember { mutableStateOf(false) }
+        Box(Modifier.padding(horizontal = 20.dp)) {
+            val pace = state.pace
+            if (pace != null) {
+                BudgetPaceCard(
+                    pace = pace,
+                    onEditBudget = { showTotalBudgetDialog = true }
+                )
+            } else {
+                MonthlyBudgetCard(
                     amountCents = state.monthlyBudgetCents,
-                    onDismiss = { showTotalBudgetDialog = false },
-                    onSave = { cents ->
-                        viewModel.saveMonthlyBudget(cents)
-                        showTotalBudgetDialog = false
-                    },
-                    onDelete = if (state.monthlyBudgetCents != null) {
-                        {
-                            onDeleteMonthlyBudget()
-                            showTotalBudgetDialog = false
-                        }
-                    } else null
+                    spentCents = state.totalSpentCents,
+                    onClick = { showTotalBudgetDialog = true }
                 )
             }
         }
+        if (showTotalBudgetDialog) {
+            MonthlyBudgetEditDialog(
+                amountCents = state.monthlyBudgetCents,
+                onDismiss = { showTotalBudgetDialog = false },
+                onSave = { cents ->
+                    viewModel.saveMonthlyBudget(cents)
+                    showTotalBudgetDialog = false
+                },
+                onDelete = if (state.monthlyBudgetCents != null) {
+                    {
+                        onDeleteMonthlyBudget()
+                        showTotalBudgetDialog = false
+                    }
+                } else null
+            )
+        }
+    }
+
+    item(key = "budget_actions", contentType = "action") {
+        var showTotalBudgetDialog by remember { mutableStateOf(false) }
+        val hasMonthlyBudget = state.monthlyBudgetCents != null
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (hasMonthlyBudget) {
+                // Presupuesto fijado: un solo botón "Editar presupuesto"
+                CampusButton(
+                    text = stringResource(R.string.budget_total_edit),
+                    onClick = { showTotalBudgetDialog = true },
+                    style = CampusButtonStyle.SECONDARY,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            } else {
+                // Presupuesto NO fijado: "Fijar presupuesto" y "Copiar del mes anterior"
+                CampusButton(
+                    text = stringResource(R.string.budget_total_define),
+                    onClick = { showTotalBudgetDialog = true },
+                    style = CampusButtonStyle.PRIMARY,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                val snackbarHost = LocalSnackbarHost.current
+                val coroutineScope = rememberCoroutineScope()
+                val resources = LocalContext.current.resources
+                val undoLabel = stringResource(R.string.snackbar_undo)
+
+                CampusButton(
+                    text = stringResource(R.string.budget_copy_previous),
+                    onClick = {
+                        coroutineScope.launch {
+                            val result = viewModel.copyFromPreviousMonth()
+                            val source = result.sourceMonth?.let { monthLabel(it) }
+                            val message = when {
+                                source == null ->
+                                    resources.getString(R.string.budget_copy_no_source)
+                                result.categoriesCopied == 0 && !result.totalCopied ->
+                                    resources.getString(R.string.budget_copy_nothing_new, source)
+                                result.totalCopied && result.categoriesCopied > 0 ->
+                                    resources.getString(R.string.budget_copy_done_both, result.categoriesCopied, source)
+                                result.totalCopied ->
+                                    resources.getString(R.string.budget_copy_done_total, source)
+                                else ->
+                                    resources.getString(R.string.budget_copy_done_categories, result.categoriesCopied, source)
+                            }
+                            if (result.categoriesCopied > 0 || result.totalCopied) {
+                                if (snackbarHost.showUndoSnackbar(message, undoLabel)) {
+                                    viewModel.undoCopy(result)
+                                }
+                            } else {
+                                snackbarHost.showSnackbar(message)
+                            }
+                        }
+                    },
+                    style = CampusButtonStyle.SECONDARY,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        if (showTotalBudgetDialog) {
+            MonthlyBudgetEditDialog(
+                amountCents = state.monthlyBudgetCents,
+                onDismiss = { showTotalBudgetDialog = false },
+                onSave = { cents ->
+                    viewModel.saveMonthlyBudget(cents)
+                    showTotalBudgetDialog = false
+                },
+                onDelete = if (state.monthlyBudgetCents != null) {
+                    {
+                        onDeleteMonthlyBudget()
+                        showTotalBudgetDialog = false
+                    }
+                } else null
+            )
+        }
+    }
 
         val monthlyTotal = state.monthlyBudgetCents
         if (monthlyTotal != null && state.totalBudgetCents > 0L) {
@@ -312,7 +316,6 @@ fun LazyListScope.budgetItems(
                 )
             }
         }
-    }
 
     if (withBudget.isNotEmpty()) {
         item(key = "budget_defined_header", contentType = "header") {
@@ -502,7 +505,7 @@ private fun MonthlyBudgetCard(
 }
 
 @Composable
-private fun MonthlyBudgetEditDialog(
+internal fun MonthlyBudgetEditDialog(
     amountCents: Long?,
     onDismiss: () -> Unit,
     onSave: (Long) -> Unit,

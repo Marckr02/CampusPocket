@@ -30,6 +30,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import com.example.campuspocket.core.designsystem.components.RoundIconButton
+import com.example.campuspocket.feature.finance.ui.budgets.MonthlyBudgetEditDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,6 +65,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campuspocket.R
 import com.example.campuspocket.core.designsystem.CampusTheme
+import com.example.campuspocket.core.designsystem.CategoryIcons
 import com.example.campuspocket.core.designsystem.LocalMotion
 import com.example.campuspocket.core.designsystem.MoneyText
 import com.example.campuspocket.core.designsystem.MotionTokens
@@ -171,11 +176,33 @@ fun SummaryScreen(
                 }
 
                 item(key = "pace_card") {
+                    var showTotalBudgetDialog by remember { mutableStateOf(false) }
                     val pace = state.pace
                     if (pace != null) {
-                        BudgetPaceCard(pace = pace, onEditBudget = onDefineBudget)
+                        BudgetPaceCard(
+                            pace = pace,
+                            onEditBudget = { showTotalBudgetDialog = true }
+                        )
                     } else {
-                        BudgetPaceSuggestionCard(onDefineBudget = onDefineBudget)
+                        BudgetPaceSuggestionCard(
+                            onDefineBudget = { showTotalBudgetDialog = true }
+                        )
+                    }
+                    if (showTotalBudgetDialog) {
+                        MonthlyBudgetEditDialog(
+                            amountCents = pace?.budgetCents,
+                            onDismiss = { showTotalBudgetDialog = false },
+                            onSave = { cents ->
+                                viewModel.saveMonthlyBudget(cents)
+                                showTotalBudgetDialog = false
+                            },
+                            onDelete = if (pace?.budgetCents != null) {
+                                {
+                                    viewModel.deleteMonthlyBudget()
+                                    showTotalBudgetDialog = false
+                                }
+                            } else null
+                        )
                     }
                 }
 
@@ -369,10 +396,13 @@ internal fun BudgetPaceCard(
                 color = ext.onInk.copy(alpha = 0.72f),
                 modifier = Modifier.weight(1f)
             )
-            CampusTextButton(
-                text = stringResource(R.string.budget_total_edit),
+            RoundIconButton(
+                icon = Icons.Filled.Edit,
+                contentDescription = stringResource(R.string.budget_total_edit),
                 onClick = onEditBudget,
-                contentColor = ext.lime
+                containerColor = Color.Transparent,
+                contentColor = ext.lime,
+                size = 40.dp
             )
         }
         Text(
@@ -397,6 +427,21 @@ internal fun BudgetPaceCard(
             markerColor = ext.onInk
         )
         Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            PaceStat(
+                label = stringResource(R.string.budget_total_month),
+                amountCents = pace.budgetCents,
+                valueColor = ext.onInk,
+                modifier = Modifier.weight(1f)
+            )
+            PaceStat(
+                label = stringResource(R.string.budget_available),
+                amountCents = pace.budgetCents - pace.spentCents,
+                valueColor = if (pace.budgetCents - pace.spentCents < 0) ext.danger else ext.lime,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             PaceStat(
                 label = stringResource(R.string.finance_pace_spent_label),
@@ -579,11 +624,19 @@ private fun CategoryBudgetRow(row: GetMonthSummary.CategoryRow, modifier: Modifi
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(12.dp)
+                            .size(28.dp)
                             .clip(CircleShape)
-                            .background(Color(row.colorArgb))
-                    )
-                    Spacer(Modifier.width(8.dp))
+                            .background(Color(row.colorArgb)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(CategoryIcons.getIconRes(row.name)),
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Text(row.name, style = MaterialTheme.typography.titleSmall)
                 }
                 MoneyText(
