@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.1).
+    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.2).
          Texto plano, escrito para el usuario (sin etiquetas ni nombres de clases).
          Se actualiza en cada lanzamiento; el historial completo está en CHANGELOG.md. -->
 
     <string-array name="release_notes_current">
-        <item>Presupuesto mensual: ahora puedes fijarlo, editarlo o eliminarlo directamente desde Inicio y Resumen, sin ir a otra pestaña.</item>
-        <item>La tarjeta del ritmo muestra el presupuesto del mes y lo que te queda disponible.</item>
-        <item>Las categorías tienen íconos en Resumen y en el historial de movimientos.</item>
-        <item>El historial ordena los movimientos del mismo día por hora de registro, del más reciente al más antiguo.</item>
-        <item>Estrenamos un ícono nuevo para la app.</item>
+        <item>El ícono de la app ahora se ve correctamente en los iconos temáticos de Android 13 o superior.</item>
     </string-array>
 </resources>

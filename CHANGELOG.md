@@ -7,6 +7,21 @@ Las entradas marcadas **no publicada** nunca llegaron a salir: no hay etiqueta
 de Git ni `VERSION_NAME` que las respalde. Su trabajo se recoge dentro de la
 versión publicada que sí lo incorporó.
 
+## [0.16.2] - 2026-12-02
+
+Etiqueta `v0.16.2` · commit `5a674aa` ("fix: silueta del icono monocromático sin fondo opaco")
+
+### Corregido
+- **Icono temático (Android 13+)**: el layer monocromático ya no incluye un fondo opaco; ahora se muestra la silueta del búho en lugar de un cuadrado sólido.
+
+### Cambiado
+- **Nombre interno**: el proyecto Gradle y el `PRODID` de los calendarios `.ics` ahora usan `CampusPocket` (commit `dfab001`).
+
+### Pruebas
+- 237 pruebas unitarias en verde (`./gradlew :app:testDebugUnitTest`), 1 omitida.
+
+---
+
 ## [0.16.1] - 2026-12-02
 
 Etiqueta `v0.16.1` · commit `daf0062` ("fix(finance): open monthly budget dialog directly on home screen without redirecting")
