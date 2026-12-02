@@ -16,6 +16,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PoliPlay"
+rootProject.name = "CampusPocket"
 include(":app")
  

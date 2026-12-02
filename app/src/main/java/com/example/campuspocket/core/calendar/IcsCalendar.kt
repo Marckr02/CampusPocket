@@ -51,7 +51,7 @@ object IcsCalendar {
         val lines = buildList {
             add("BEGIN:VCALENDAR")
             add("VERSION:2.0")
-            add("PRODID:-//CampusPocket//PoliPlay//ES")
+            add("PRODID:-//CampusPocket//CampusPocket//ES")
             add("CALSCALE:GREGORIAN")
             add("METHOD:PUBLISH")
             events.forEach { event ->
