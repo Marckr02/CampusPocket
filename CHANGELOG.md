@@ -7,6 +7,36 @@ Las entradas marcadas **no publicada** nunca llegaron a salir: no hay etiqueta
 de Git ni `VERSION_NAME` que las respalde. Su trabajo se recoge dentro de la
 versión publicada que sí lo incorporó.
 
+## [0.16.3] - 2026-12-02
+
+Etiqueta `v0.16.3` · commit `765becc` ("fix(finance): correcciones de la auditoría UI/UX en Finanzas")
+
+### Añadido
+- **Resumen del mes**: tarjeta con ingresos, gastos y balance real del mes.
+- **Gestionar categorías**: acceso directo desde el final de Presupuestos.
+- **Iconos de categoría**: transporte, alimentación, ocio, salud, suscripciones, ropa y hogar, con 7 iconos nuevos.
+
+### Corregido
+- **Calendario**: ahora es una pantalla completa (ya no se incrusta en Pagos); los importes se muestran compactos y los días sin movimientos ya no muestran `+$0,00`.
+- **Botón de acción**: el FAB de Finanzas vuelve a aparecer, con separación propia para no tapar la última tarjeta.
+- **Idioma**: todas las fechas y textos en mayúsculas de Finanzas usan `es-EC`, sin depender del idioma del dispositivo.
+- **Presupuestos**: se quitó el importe duplicado por categoría y el medidor dice "Total del mes".
+- **Formularios**: títulos correctos ("Editar cuenta", "Editar pago", "Nuevo pago").
+- **Resumen**: estado vacío propio y fechas de próximos pagos en formato corto ("6 dic").
+- **Balance del mes**: la tarjeta ya no etiqueta el balance como "Disponible para gastar".
+
+### Cambiado
+- **Historial**: filtros en una fila desplazable y conceptos largos en dos líneas.
+- **Selector de Pagos**: "Lista" pasa a "Pagos".
+- **Presupuestos**: se retiró el modo semestre (estado y selector sin uso).
+- **Accesibilidad**: los chips anuncian su estado con rol de casilla.
+
+### Pruebas
+- 237 pruebas unitarias en verde (`./gradlew :app:testDebugUnitTest`), 1 omitida.
+- `lintDebug` sin errores y smoke test en el emulador `CampusTest`.
+
+---
+
 ## [0.16.2] - 2026-12-02
 
 Etiqueta `v0.16.2` · commit `5a674aa` ("fix: silueta del icono monocromático sin fondo opaco")

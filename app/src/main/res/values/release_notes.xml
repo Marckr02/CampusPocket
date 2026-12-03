@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.2).
+    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.3).
          Texto plano, escrito para el usuario (sin etiquetas ni nombres de clases).
          Se actualiza en cada lanzamiento; el historial completo está en CHANGELOG.md. -->
 
     <string-array name="release_notes_current">
-        <item>El ícono de la app ahora se ve correctamente en los iconos temáticos de Android 13 o superior.</item>
+        <item>El calendario de Finanzas ahora se abre a pantalla completa y muestra los montos en formato compacto.</item>
+        <item>Volvió el botón "Movimiento" en Finanzas, con mejor separación de la última tarjeta.</item>
+        <item>El resumen del mes muestra ingresos, gastos y balance, y las fechas de los próximos pagos se leen mejor.</item>
+        <item>Presupuestos ya no repite importes y añade un acceso directo para gestionar categorías.</item>
+        <item>Se corrigieron títulos de formularios, el idioma de las fechas y el contraste de los iconos de categoría.</item>
+        <item>Los chips de selección ahora se anuncian correctamente con lectores de pantalla.</item>
     </string-array>
 </resources>
