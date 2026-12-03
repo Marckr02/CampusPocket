@@ -74,7 +74,6 @@ import com.example.campuspocket.core.designsystem.formatMoneyOrHidden
 import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.domain.AccountBalance
 import com.example.campuspocket.feature.finance.domain.WithdrawalError
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -214,7 +213,7 @@ private fun SavingsAccountDropdown(
         ) {
             Column {
                 Text(
-                    text = stringResource(R.string.withdrawal_from).uppercase(Locale.getDefault()),
+                    text = stringResource(R.string.withdrawal_from).uppercase(Money.DEFAULT_LOCALE),
                     style = CampusOverline,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -328,7 +327,7 @@ private fun CashDestinationCard(
                 }
                 Column {
                     Text(
-                        text = stringResource(R.string.withdrawal_to).uppercase(Locale.getDefault()),
+                        text = stringResource(R.string.withdrawal_to).uppercase(Money.DEFAULT_LOCALE),
                         style = CampusOverline,
                         color = if (showError) MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -380,7 +379,7 @@ private fun AmountSection(
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = stringResource(R.string.transaction_amount).uppercase(Locale.getDefault()),
+            text = stringResource(R.string.transaction_amount).uppercase(Money.DEFAULT_LOCALE),
             style = CampusOverline,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

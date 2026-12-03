@@ -402,7 +402,7 @@ fun CampusNavHost(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
-                        .padding(end = 22.dp, bottom = DockMetrics.ContextActionBottomOffset),
+                        .padding(end = 22.dp, bottom = if (currentTopLevel == TopLevelDestination.FINANCE) DockMetrics.FinanceContextActionBottomOffset else DockMetrics.ContextActionBottomOffset),
                     enter = fadeIn(tween(motion.ms(180))),
                     exit = fadeOut(tween(motion.ms(120)))
                 ) {

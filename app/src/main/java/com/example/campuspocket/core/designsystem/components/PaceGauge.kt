@@ -61,6 +61,9 @@ fun PaceGauge(
     contentDescription: String,
     modifier: Modifier = Modifier,
     fillColor: Color = MaterialTheme.extended.gaugeFill,
+    trackColor: Color = MaterialTheme.extended.onInk.copy(alpha = 0.15f),
+    textColor: Color = MaterialTheme.extended.onInk,
+    markerColor: Color = MaterialTheme.extended.onInk,
     diameter: Dp = 248.dp,
     strokeWidth: Dp = 14.dp,
     showCenterText: Boolean = true,
@@ -105,7 +108,7 @@ fun PaceGauge(
             val arcSize = Size(radius * 2f, radius * 2f)
 
             drawArc(
-                color = ext.onInk.copy(alpha = 0.15f),
+                color = trackColor,
                 startAngle = 180f,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -131,7 +134,7 @@ fun PaceGauge(
             val inner = radius - stroke / 2f - 5.dp.toPx()
             val outer = radius + stroke / 2f + 5.dp.toPx()
             drawLine(
-                color = ext.onInk,
+                color = markerColor,
                 start = Offset(center.x + inner * cosAngle, center.y - inner * sinAngle),
                 end = Offset(center.x + outer * cosAngle, center.y - outer * sinAngle),
                 strokeWidth = 3.dp.toPx(),
@@ -156,7 +159,7 @@ fun PaceGauge(
                         ) { append("%") }
                     },
                     style = CampusNumeralHero.copy(fontSize = textSize),
-                    color = ext.onInk,
+                    color = textColor,
                     maxLines = 1
                 )
                 if (caption != null) {
@@ -164,7 +167,7 @@ fun PaceGauge(
                     Text(
                         text = caption,
                         style = MaterialTheme.typography.labelSmall,
-                        color = ext.onInk.copy(alpha = 0.72f),
+                        color = textColor.copy(alpha = 0.72f),
                         maxLines = 1
                     )
                 }

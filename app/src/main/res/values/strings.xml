@@ -172,7 +172,7 @@
     <string name="finance_accounts">Cuentas</string>
     <string name="finance_budgets">Presupuestos</string>
     <string name="finance_calendar">Calendario</string>
-    <string name="payments_view_list">Lista</string>
+    <string name="payments_view_list">Pagos</string>
     <string name="calendar_previous_month">Mes anterior</string>
     <string name="calendar_next_month">Mes siguiente</string>
     <string name="finance_history">Historial</string>
@@ -221,11 +221,12 @@
     <string name="color_red_short">Rojo</string>
     <string name="color_purple_short">Morado</string>
     <string name="budget_month">Mes</string>
-    <string name="budget_semester">Semestre</string>
     <string name="budget_amount">Monto presupuestado</string>
     <string name="budget_spent">Gastado</string>
     <string name="budget_remaining">Restante</string>
     <string name="budget_available">Disponible</string>
+    <string name="budget_total_month_short">Total del mes</string>
+    <string name="budget_manage_categories">Gestionar categorías</string>
     <string name="budget_copy_previous">Copiar del mes anterior</string>
     <string name="budget_copied_previous_success">Se copiaron %1$d presupuestos del mes anterior</string>
     <string name="budget_copied_previous_empty">No hay presupuestos en el mes anterior para copiar</string>
@@ -245,7 +246,7 @@
     <string name="budgets_no_budget">Sin presupuesto</string>
     <string name="budget_exceeded">Excedido</string>
     <string name="budget_transaction_count">%1$d movimientos</string>
-    <string name="summary_available">Disponible para gastar</string>
+    <string name="summary_month_balance">Balance del mes</string>
     <string name="summary_top_categories">Principales categorías del mes</string>
     <string name="transaction_date">Fecha</string>
     <string name="transaction_amount">Monto</string>
@@ -270,6 +271,7 @@
     <string name="scheduled_payment_pause">Pausar pago</string>
     <string name="scheduled_payment_more_actions">Más acciones de %1$s</string>
     <string name="scheduled_payment_new">Nuevo pago</string>
+    <string name="scheduled_payment_edit">Editar pago</string>
     <string name="scheduled_payment_delete_confirm">¿Eliminar este pago programado?</string>
     <string name="payments_count">%1$d pagos</string>
     <string name="payments_count_one">1 pago</string>
@@ -288,6 +290,7 @@
 
     <!-- Finance (Fase 4) -->
     <string name="finance_new_account">Nueva cuenta</string>
+    <string name="account_edit">Editar cuenta</string>
     <string name="account_debt_initial">Deuda inicial</string>
     <string name="account_archive">Archivar</string>
     <string name="account_archived_hint">Esta cuenta está archivada</string>
@@ -704,10 +707,12 @@
     <string name="finance_insight_budget_exhausted">Presupuesto agotado</string>
     <string name="finance_insight_closing_title">Cierre estimado</string>
     <string name="finance_insight_closing_of">de %1$s</string>
-    <string name="finance_insight_not_enough_data">Aún faltan datos</string>
+    <string name="finance_insight_not_enough_data">Se estima a partir del día 3</string>
     <string name="finance_insight_closing_hint">Se estima cuando haya más días de gasto</string>
     <string name="finance_insight_closing_over_budget">Cierre por encima del presupuesto</string>
     <string name="summary_title">Resumen del mes</string>
+    <string name="summary_no_expenses">Sin gastos este mes</string>
+    <string name="summary_no_expenses_message">Cuando registres gastos verás aquí su distribución por categoría.</string>
     <string name="summary_pace_chart_title">Ritmo del gasto</string>
     <string name="summary_chart_legend_spent">Gastado</string>
     <string name="summary_chart_legend_expected">Esperado</string>

@@ -40,7 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campuspocket.R
 import com.example.campuspocket.core.designsystem.CampusOverline
 import com.example.campuspocket.core.designsystem.ColorPalette
-import java.util.Locale
+import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.core.designsystem.components.CampusButton
 import com.example.campuspocket.core.designsystem.components.CampusButtonStyle
 import com.example.campuspocket.core.designsystem.components.CampusChip
@@ -100,7 +100,7 @@ fun CategoryFormScreen(
 
             Column {
                 Text(
-                    text = stringResource(R.string.category_kind).uppercase(Locale.getDefault()),
+                    text = stringResource(R.string.category_kind).uppercase(Money.DEFAULT_LOCALE),
                     style = com.example.campuspocket.core.designsystem.CampusOverline,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

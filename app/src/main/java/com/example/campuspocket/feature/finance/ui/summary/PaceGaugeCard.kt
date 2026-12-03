@@ -43,9 +43,9 @@ import com.example.campuspocket.core.designsystem.extended
 import com.example.campuspocket.core.designsystem.formatMoneyOrHidden
 import com.example.campuspocket.core.designsystem.ShapeCard
 import com.example.campuspocket.core.util.CampusFormats
+import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.domain.MonthPace
 import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * Héroe de ritmo de Finanzas (v8 §7): medidor semicircular, leyenda y estado.
@@ -61,8 +61,8 @@ internal fun PaceGaugeCard(
     val ext = MaterialTheme.extended
     val dark = ext.isDark
     val monthName = pace.date.month
-        .getDisplayName(TextStyle.FULL, Locale.getDefault())
-        .replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        .getDisplayName(TextStyle.FULL, Money.DEFAULT_LOCALE)
+        .replaceFirstChar { it.titlecase(Money.DEFAULT_LOCALE) }
     val exhausted = pace.isBudgetExhausted
     val over = pace.isOver
     val fillColor = when {
@@ -103,7 +103,7 @@ internal fun PaceGaugeCard(
             Text(
                 text = stringResource(
                     R.string.finance_pace_overline,
-                    monthName.uppercase(Locale.getDefault()),
+                    monthName.uppercase(Money.DEFAULT_LOCALE),
                     pace.day,
                     pace.daysInMonth
                 ),
@@ -140,7 +140,7 @@ internal fun PaceGaugeCard(
 
         Row(modifier = Modifier.fillMaxWidth()) {
             PaceLegend(
-                label = stringResource(R.string.budget_total_month),
+                label = stringResource(R.string.budget_total_month_short),
                 amountCents = pace.budgetCents,
                 modifier = Modifier.weight(1f)
             )
@@ -205,7 +205,7 @@ private fun PaceLegend(
     val ext = MaterialTheme.extended
     Column(modifier = modifier) {
         Text(
-            text = label.uppercase(Locale.getDefault()),
+            text = label.uppercase(Money.DEFAULT_LOCALE),
             style = CampusOverline,
             color = ext.onInk.copy(alpha = 0.55f)
         )

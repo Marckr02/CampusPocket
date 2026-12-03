@@ -57,7 +57,6 @@ import com.example.campuspocket.core.navigation.showUndoSnackbar
 import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.data.ScheduledPaymentEntity
 import com.example.campuspocket.feature.finance.domain.repository.FinanceRepository
-import com.example.campuspocket.feature.finance.ui.calendar.CalendarScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -67,11 +66,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 private val DATE_FMT: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es"))
+    DateTimeFormatter.ofPattern("d MMM yyyy", Money.DEFAULT_LOCALE)
 
 enum class PaymentsView { LIST, CALENDAR }
 
@@ -158,7 +156,6 @@ fun LazyListScope.paymentItems(
         Box(Modifier.padding(horizontal = 20.dp)) {
             PaymentsHeader(
                 state = state,
-                onOpenCalendar = onOpenCalendar,
                 onAddPayment = onAddPayment
             )
         }
@@ -166,7 +163,16 @@ fun LazyListScope.paymentItems(
 
     item(key = "payments_selector", contentType = "selector") {
         Box(Modifier.padding(horizontal = 20.dp)) {
-            PaymentsViewSelector(view = view, onSelect = onViewChange)
+            PaymentsViewSelector(
+                view = view,
+                onSelect = { selectedView ->
+                    if (selectedView == PaymentsView.CALENDAR) {
+                        onOpenCalendar()
+                    } else {
+                        onViewChange(selectedView)
+                    }
+                }
+            )
         }
     }
 
@@ -190,16 +196,6 @@ fun LazyListScope.paymentItems(
                     viewModel = viewModel,
                     onEditPayment = onEditPayment,
                     onDeletePayment = onDeletePayment
-                )
-            }
-        }
-    } else {
-        item(key = "payments_calendar", contentType = "calendar") {
-            Box(Modifier.padding(horizontal = 20.dp)) {
-                CalendarScreen(
-                    onDaySelected = {},
-                    embedded = true,
-                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
@@ -272,7 +268,6 @@ private fun PayNowDialog(
 @Composable
 private fun PaymentsHeader(
     state: PaymentsUiState,
-    onOpenCalendar: () -> Unit,
     onAddPayment: () -> Unit
 ) {
     Row(
@@ -295,24 +290,14 @@ private fun PaymentsHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RoundIconButton(
-                icon = Icons.Filled.DateRange,
-                contentDescription = stringResource(R.string.finance_open_calendar),
-                onClick = onOpenCalendar,
-                size = 44.dp,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
-            RoundIconButton(
-                icon = Icons.Filled.Add,
-                contentDescription = stringResource(R.string.scheduled_payment_new),
-                onClick = onAddPayment,
-                size = 44.dp,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        RoundIconButton(
+            icon = Icons.Filled.Add,
+            contentDescription = stringResource(R.string.scheduled_payment_new),
+            onClick = onAddPayment,
+            size = 44.dp,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 

@@ -63,14 +63,14 @@ import com.example.campuspocket.feature.finance.data.TransactionType
 import com.example.campuspocket.feature.finance.domain.DayNet
 import com.example.campuspocket.feature.finance.domain.model.Transaction
 import com.example.campuspocket.feature.finance.ui.accounts.transactionTypeLabelRes
+import com.example.campuspocket.core.util.Money
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-private val SPANISH: Locale = Locale.forLanguageTag("es")
+private val SPANISH = Money.DEFAULT_LOCALE
 private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", SPANISH)
 private val DAY_HEADER_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", SPANISH)
 private val DATE_WITH_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", SPANISH)
@@ -173,12 +173,11 @@ private fun HistoryControls(
     var showDateRange by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SearchPill(
+            modifier = Modifier.padding(horizontal = 20.dp),
             value = state.filters.query,
             onValueChange = viewModel::setQuery,
             placeholder = stringResource(R.string.search)
@@ -187,7 +186,7 @@ private fun HistoryControls(
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(end = 4.dp)
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp)
         ) {
             item(key = "date") {
                 DateFilterPill(

@@ -97,6 +97,7 @@ import com.example.campuspocket.core.util.Haptics
 import com.example.campuspocket.feature.finance.data.TransactionType
 import com.example.campuspocket.feature.finance.domain.AccountBalance
 import com.example.campuspocket.feature.finance.domain.CategoryHabits
+import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.domain.TransactionError
 import com.example.campuspocket.feature.finance.domain.model.Category
 import com.example.campuspocket.feature.finance.domain.model.Transaction
@@ -106,10 +107,9 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private val DATE_FORMATTER: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es"))
+    DateTimeFormatter.ofPattern("d MMM yyyy", Money.DEFAULT_LOCALE)
 
 private enum class AccountSheetTarget { SOURCE, TARGET }
 
@@ -1143,7 +1143,7 @@ private fun AccountSheet(
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text = text.uppercase(Locale.getDefault()),
+        text = text.uppercase(Money.DEFAULT_LOCALE),
         style = com.example.campuspocket.core.designsystem.CampusOverline,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.semantics { heading() }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,18 +36,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campuspocket.R
+import com.example.campuspocket.core.designsystem.LocalPrivacyMode
 import com.example.campuspocket.core.designsystem.components.BentoCard
 import com.example.campuspocket.core.designsystem.components.RoundIconButton
 import com.example.campuspocket.core.designsystem.extended
 import com.example.campuspocket.core.designsystem.formatMoneyOrHidden
+import com.example.campuspocket.core.util.Money
+import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
+import kotlin.math.abs
+
+private val CALENDAR_AMOUNT_FORMATTER: NumberFormat =
+    NumberFormat.getIntegerInstance(Money.DEFAULT_LOCALE)
 
 /** Calendario mensual: balance estimado por día debajo de la fecha (spec 7.6). */
 @Composable
@@ -56,51 +63,39 @@ fun CalendarScreen(
     onDaySelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    embedded: Boolean = false,
     viewModel: CalendarViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val locale = Locale.forLanguageTag("es")
+    val locale = Money.DEFAULT_LOCALE
     val weekdayLabels = listOf("L", "M", "M", "J", "V", "S", "D")
     val monthLabel = state.month.month.getDisplayName(TextStyle.FULL, locale)
         .replaceFirstChar { it.uppercase(locale) } + " " + state.month.year
 
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .then(if (embedded) Modifier else Modifier.fillMaxSize())
-            .padding(horizontal = if (embedded) 0.dp else 20.dp)
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(top = if (embedded) 0.dp else 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (!embedded) {
-                RoundIconButton(
-                    icon = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.back),
-                    onClick = onBack,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(Modifier.width(8.dp))
-            }
+            RoundIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.back),
+                onClick = onBack,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = if (embedded) monthLabel else stringResource(R.string.finance_calendar),
-                    style = if (embedded) {
-                        MaterialTheme.typography.titleMedium
-                    } else {
-                        MaterialTheme.typography.headlineSmall
-                    },
+                    text = stringResource(R.string.finance_calendar),
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = if (embedded) {
-                        stringResource(R.string.finance_calendar)
-                    } else {
-                        monthLabel
-                    },
+                    text = monthLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -137,16 +132,16 @@ fun CalendarScreen(
             columns = GridCells.Fixed(7),
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (embedded) Modifier.heightIn(min = 360.dp) else Modifier.weight(1f))
+                .weight(1f)
                 .padding(horizontal = 4.dp),
-            userScrollEnabled = !embedded,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            contentPadding = PaddingValues(bottom = 20.dp)
         ) {
             items(state.days, key = { it.date.toString() }) { day ->
                 DayCell(
                     day = day,
                     isToday = day.date == LocalDate.now(),
-                    onClick = if (embedded) null else ({ onDaySelected(day.date) }),
+                    onClick = { onDaySelected(day.date) },
                     modifier = Modifier.padding(2.dp)
                 )
             }
@@ -163,6 +158,7 @@ private fun DayCell(
 ) {
     val ext = MaterialTheme.extended
     val negative = day.balanceCents < 0
+    val hasMovement = day.balanceCents != 0L
     val container = if (isToday) ext.accent else MaterialTheme.colorScheme.surface
     val content = if (isToday) ext.onAccent else MaterialTheme.colorScheme.onSurface
     BentoCard(
@@ -176,7 +172,7 @@ private fun DayCell(
         Column(
             modifier = Modifier.fillMaxSize().padding(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = if (hasMovement) Arrangement.SpaceBetween else Arrangement.Center
         ) {
             Text(
                 text = day.date.dayOfMonth.toString(),
@@ -184,20 +180,49 @@ private fun DayCell(
                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
                 color = content
             )
-            Text(
-                text = if (negative) {
-                    "-" + formatMoneyOrHidden(-day.balanceCents)
-                } else {
-                    "+" + formatMoneyOrHidden(day.balanceCents)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = when {
-                    isToday -> content.copy(alpha = 0.86f)
-                    negative -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                textAlign = TextAlign.Center
-            )
+            if (hasMovement) {
+                Text(
+                    text = if (LocalPrivacyMode.current) {
+                        formatMoneyOrHidden(day.balanceCents)
+                    } else {
+                        (if (negative) "-" else "+") + compactBalance(day.balanceCents)
+                    },
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        lineHeight = 12.sp
+                    ),
+                    color = when {
+                        isToday -> content.copy(alpha = 0.86f)
+                        negative -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
+                )
+            }
         }
     }
+}
+
+/**
+ * Importe compacto para celdas estrechas: "$9.999", "$12,3k" o "$1,2M".
+ * Usa aritmética entera para no perder precisión en los centavos.
+ */
+private fun compactBalance(cents: Long): String {
+    val dollars = abs(cents) / 100
+    val body = when {
+        dollars < 10_000 -> CALENDAR_AMOUNT_FORMATTER.format(dollars)
+        else -> {
+            val tenthsOfK = (dollars + 50) / 100
+            if (tenthsOfK < 10_000) {
+                "${tenthsOfK / 10},${tenthsOfK % 10}k"
+            } else {
+                val tenthsOfM = (dollars + 50_000) / 100_000
+                "${tenthsOfM / 10},${tenthsOfM % 10}M"
+            }
+        }
+    }
+    return "$" + body
 }

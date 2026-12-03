@@ -67,11 +67,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.inject.Inject
 
 private val DATE_FMT: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es"))
+    DateTimeFormatter.ofPattern("d MMM yyyy", Money.DEFAULT_LOCALE)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,7 +93,7 @@ fun PaymentFormScreen(
 
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         CampusTopBar(
-            title = stringResource(if (state.isEditing) R.string.edit else R.string.scheduled_payment_name),
+            title = stringResource(if (state.isEditing) R.string.scheduled_payment_edit else R.string.scheduled_payment_new),
             onBack = requestBack
         )
         if (!state.isLoaded) {
@@ -189,7 +188,7 @@ fun PaymentFormScreen(
 
             // Frecuencia
             Column {
-                Text(stringResource(R.string.scheduled_payment_frequency).uppercase(Locale.getDefault()), style = com.example.campuspocket.core.designsystem.CampusOverline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.scheduled_payment_frequency).uppercase(Money.DEFAULT_LOCALE), style = com.example.campuspocket.core.designsystem.CampusOverline, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

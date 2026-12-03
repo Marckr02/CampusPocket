@@ -83,7 +83,7 @@ fun AccountFormScreen(
 
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         CampusTopBar(
-            title = stringResource(if (state.isEditing) R.string.account_name else R.string.finance_new_account),
+            title = stringResource(if (state.isEditing) R.string.account_edit else R.string.finance_new_account),
             onBack = requestBack
         )
         if (state.notFound) {

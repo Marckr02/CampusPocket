@@ -39,13 +39,13 @@ import com.example.campuspocket.core.designsystem.components.CampusButtonStyle
 import com.example.campuspocket.core.designsystem.components.BentoCard
 import com.example.campuspocket.core.designsystem.components.CampusDialog
 import com.example.campuspocket.core.designsystem.components.RoundIconButton
+import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.data.TransactionType
 import com.example.campuspocket.feature.finance.domain.model.Transaction
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private val DATE_FORMATTER: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es"))
+    DateTimeFormatter.ofPattern("d MMM yyyy", Money.DEFAULT_LOCALE)
 
 @Composable
 fun AccountDetailScreen(

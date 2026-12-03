@@ -442,7 +442,7 @@ fun CampusChip(
     leading: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
-    role: Role = Role.Tab,
+    role: Role = Role.Checkbox,
     semanticLabel: String? = null
 ) {
     val ext = MaterialTheme.extended
@@ -974,7 +974,7 @@ fun WalletCard(
             Text(
                 text = name,
                 style = MaterialTheme.typography.labelLarge,
-                color = contentColor.copy(alpha = 0.82f),
+                color = contentColor.copy(alpha = 0.9f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -989,7 +989,7 @@ fun WalletCard(
                 Text(
                     text = typeLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = contentColor.copy(alpha = 0.7f)
+                    color = contentColor.copy(alpha = 0.82f)
                 )
             }
         }
@@ -1047,7 +1047,7 @@ fun TransactionRow(
                 text = meta,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }

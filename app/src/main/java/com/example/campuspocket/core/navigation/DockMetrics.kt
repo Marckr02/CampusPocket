@@ -8,6 +8,8 @@ internal object DockMetrics {
     val ContentBottomClearance = 68.dp
     /** Separación inferior del botón de acción contextual. */
     val ContextActionBottomOffset = 93.dp
+    /** En Finanzas el botón baja para no competir con la última tarjeta. */
+    val FinanceContextActionBottomOffset = 88.dp
     /** Separación inferior del snackbar cuando hay dock. */
     val SnackbarBottomOffset = 176.dp
 }

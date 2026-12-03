@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campuspocket.R
 import com.example.campuspocket.core.designsystem.CampusTheme
 import com.example.campuspocket.core.designsystem.CategoryIcons
+import com.example.campuspocket.core.designsystem.ContrastUtil
 import com.example.campuspocket.core.designsystem.LocalMotion
 import com.example.campuspocket.core.designsystem.MoneyText
 import com.example.campuspocket.core.designsystem.MotionTokens
@@ -81,16 +82,18 @@ import com.example.campuspocket.core.designsystem.components.CategoryExpenseChar
 import com.example.campuspocket.core.designsystem.components.EmptyState
 import com.example.campuspocket.core.designsystem.components.MonthlyOverviewCard
 import com.example.campuspocket.core.designsystem.components.ShimmerList
+import com.example.campuspocket.core.util.Money
 import com.example.campuspocket.feature.finance.domain.GetMonthSummary
 import com.example.campuspocket.feature.finance.domain.MonthPace
 import kotlinx.coroutines.delay
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToLong
+
+private val SUMMARY_DATE_FORMATTER: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMM", Money.DEFAULT_LOCALE)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -169,9 +172,9 @@ fun SummaryScreen(
                 item(key = "overview_card") {
                     MonthlyOverviewCard(
                         modifier = Modifier.fillMaxWidth(),
-                        income = max(state.totalBalanceCents, 0L),
-                        expense = min(state.projectedSpentCents, 0L),
-                        net = state.projectedBalanceCents
+                        income = state.incomeCents,
+                        expense = -state.expenseCents,
+                        net = state.incomeCents - state.expenseCents
                     )
                 }
 
@@ -222,7 +225,8 @@ fun SummaryScreen(
                                             modifier = Modifier.weight(1f)
                                         )
                                         Text(
-                                            formatMoneyOrHidden(p.amountCents) + " · " + p.nextDueDate.toString(),
+                                            formatMoneyOrHidden(p.amountCents) + " · " +
+                                                SUMMARY_DATE_FORMATTER.format(p.nextDueDate),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -245,8 +249,8 @@ fun SummaryScreen(
                     item(key = "empty_categories") {
                         EmptyState(
                             modifier = Modifier.fillMaxWidth(),
-                            title = stringResource(R.string.empty_budgets),
-                            message = stringResource(R.string.empty_budgets),
+                            title = stringResource(R.string.summary_no_expenses),
+                            message = stringResource(R.string.summary_no_expenses_message),
                             iconRes = R.drawable.ic_wallet
                         )
                     }
@@ -273,8 +277,8 @@ internal fun BudgetPaceCard(
     val ext = MaterialTheme.extended
     val motion = LocalMotion.current
     val monthName = pace.date.month
-        .getDisplayName(TextStyle.FULL, Locale.getDefault())
-        .replaceFirstChar { it.titlecase(Locale.getDefault()) }
+        .getDisplayName(TextStyle.FULL, Money.DEFAULT_LOCALE)
+        .replaceFirstChar { it.titlecase(Money.DEFAULT_LOCALE) }
     val overBudget = pace.spentCents > pace.budgetCents
     val targetStatusContainer = if (pace.isOver) ext.dangerSoft else ext.mint
     val targetStatusContent = if (pace.isOver) ext.onDangerSoft else ext.onMint
@@ -388,7 +392,7 @@ internal fun BudgetPaceCard(
             Text(
                 text = stringResource(
                     R.string.finance_pace_overline,
-                    monthName.uppercase(Locale.getDefault()),
+                    monthName.uppercase(Money.DEFAULT_LOCALE),
                     pace.day,
                     pace.daysInMonth
                 ),
@@ -429,7 +433,7 @@ internal fun BudgetPaceCard(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             PaceStat(
-                label = stringResource(R.string.budget_total_month),
+                label = stringResource(R.string.budget_total_month_short),
                 amountCents = pace.budgetCents,
                 valueColor = ext.onInk,
                 modifier = Modifier.weight(1f)
@@ -632,7 +636,7 @@ private fun CategoryBudgetRow(row: GetMonthSummary.CategoryRow, modifier: Modifi
                         Icon(
                             painter = painterResource(CategoryIcons.getIconRes(row.name)),
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = ContrastUtil.onColorFor(Color(row.colorArgb)),
                             modifier = Modifier.size(16.dp)
                         )
                     }

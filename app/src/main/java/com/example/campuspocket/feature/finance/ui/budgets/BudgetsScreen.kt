@@ -46,7 +46,6 @@ import com.example.campuspocket.core.navigation.showUndoSnackbar
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import com.example.campuspocket.core.designsystem.MoneyText
 import com.example.campuspocket.core.designsystem.formatMoneyOrHidden
 import com.example.campuspocket.core.designsystem.components.BentoCard
 import com.example.campuspocket.core.designsystem.components.BudgetProgressBar
@@ -63,7 +62,6 @@ import com.example.campuspocket.feature.finance.domain.GetMonthSummary
 import com.example.campuspocket.feature.finance.ui.summary.BudgetPaceCard
 import java.time.YearMonth
 import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * Presupuestos dentro de la pestaña: navegación de mes, modo mes/semestre,
@@ -120,7 +118,7 @@ fun LazyListScope.budgetItems(
             }
             Text(
                 text = state.yearMonth.month
-                    .getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es"))
+                    .getDisplayName(TextStyle.FULL, Money.DEFAULT_LOCALE)
                     .replaceFirstChar { it.uppercase() } + " " + state.yearMonth.year,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -133,7 +131,7 @@ fun LazyListScope.budgetItems(
         }
     }
 
-    if (!state.semesterMode && !state.isCurrentMonth) {
+    if (!state.isCurrentMonth) {
         item(key = "budget_go_current", contentType = "action") {
             Row(
                 modifier = Modifier
@@ -365,7 +363,7 @@ fun LazyListScope.budgetItems(
         }
     }
 
-    if (state.rows.isEmpty() && (state.semesterMode || state.monthlyBudgetCents == null)) {
+    if (state.rows.isEmpty() && state.monthlyBudgetCents == null) {
         item(key = "budget_empty", contentType = "empty") {
             EmptyState(
                 modifier = Modifier
@@ -374,6 +372,21 @@ fun LazyListScope.budgetItems(
                 title = stringResource(R.string.empty_budgets),
                 message = stringResource(R.string.empty_budgets_message),
                 iconRes = R.drawable.ic_wallet
+            )
+        }
+    }
+
+    item(key = "budget_manage_categories", contentType = "action") {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            CampusChip(
+                label = stringResource(R.string.budget_manage_categories),
+                selected = false,
+                onClick = onManageCategories
             )
         }
     }
@@ -474,32 +487,20 @@ private fun MonthlyBudgetCard(
         onClick = onClick,
         contentPadding = PaddingValues(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.budget_total_month),
-                    style = MaterialTheme.typography.titleSmall
-                )
-                Text(
-                    text = if (amountCents != null) {
-                        formatMoneyOrHidden(spentCents) + " / " + formatMoneyOrHidden(amountCents)
-                    } else {
-                        stringResource(R.string.budget_total_define)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (amountCents != null) {
-                MoneyText(
-                    amountCents = amountCents,
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.budget_total_month),
+                style = MaterialTheme.typography.titleSmall
+            )
+            Text(
+                text = if (amountCents != null) {
+                    formatMoneyOrHidden(spentCents) + " / " + formatMoneyOrHidden(amountCents)
+                } else {
+                    stringResource(R.string.budget_total_define)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -583,15 +584,6 @@ private fun BudgetRow(
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
-                Text(
-                    text = if (row.budgetCents != null) {
-                        formatMoneyOrHidden(row.netSpentCents) + " / " +
-                            formatMoneyOrHidden(row.budgetCents)
-                    } else {
-                        formatMoneyOrHidden(row.netSpentCents)
-                    },
-                    style = MaterialTheme.typography.bodyMedium
-                )
             }
 
             if (row.budgetCents != null) {
@@ -673,7 +665,7 @@ private fun BudgetEditDialog(
 }
 
 private fun monthLabel(month: YearMonth): String =
-    month.month.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es"))
+    month.month.getDisplayName(TextStyle.FULL, Money.DEFAULT_LOCALE)
         .replaceFirstChar { it.uppercase() } + " " + month.year
 
 @Composable

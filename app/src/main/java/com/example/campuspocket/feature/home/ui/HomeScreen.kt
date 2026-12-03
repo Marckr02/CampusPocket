@@ -759,6 +759,9 @@ private fun FinanceSummaryCard(
                 percentLabel = spentPercent,
                 contentDescription = gaugeDescription,
                 fillColor = gaugeFill,
+                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
+                textColor = MaterialTheme.colorScheme.onSurface,
+                markerColor = MaterialTheme.colorScheme.onSurface,
                 diameter = 132.dp,
                 strokeWidth = 10.dp,
                 modifier = Modifier.align(Alignment.CenterHorizontally)

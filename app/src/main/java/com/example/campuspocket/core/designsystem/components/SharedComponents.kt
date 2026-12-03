@@ -834,7 +834,7 @@ fun MonthlyOverviewCard(modifier: Modifier = Modifier, income: Long, expense: Lo
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.summary_available),
+                        text = stringResource(R.string.summary_month_balance),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (net >= 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
                     )
