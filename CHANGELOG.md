@@ -7,6 +7,29 @@ Las entradas marcadas **no publicada** nunca llegaron a salir: no hay etiqueta
 de Git ni `VERSION_NAME` que las respalde. Su trabajo se recoge dentro de la
 versión publicada que sí lo incorporó.
 
+## [0.16.4] - 2026-12-10
+
+Etiqueta `v0.16.4` — commit `13a468f` ("fix(finance): formulario de movimiento compacto en una sola pantalla")
+
+### Cambiado
+- **Formulario de movimiento**: Gasto, Ingreso, Transferencia y Reembolso caben en una sola pantalla sin desplazamiento a escala normal; el scroll queda como red de seguridad para fuentes grandes.
+- **Monto e impacto**: el importe usa `$0,00` y el ritmo del presupuesto se resume en una franja compacta que solo aparece cuando hay monto.
+- **Categorías y sugerencias**: pasan a carruseles de una fila; la categoría seleccionada se desplaza automáticamente a la vista.
+- **Fecha y cuenta**: comparten una fila con selectores compactos que abren sus menús y hojas existentes.
+- **Acciones secundarias**: plantillas, "Seguir añadiendo", "Guardar como plantilla" y "Eliminar" se mueven al menú ⋮.
+- **Plantillas**: nueva hoja inferior para aplicarlas con un toque y eliminarlas con pulsación larga.
+- **Selector de tipo**: etiquetas completas y sin check interno (el fondo lima indica la selección).
+
+### Corregido
+- **Etiquetas cortadas**: los chips de tipo ya no recortan "Reembolso" ni "Transferencia".
+
+### Pruebas
+- `assembleDebug` y `lintDebug` correctos.
+- 237 pruebas unitarias en verde (`./gradlew :app:testDebugUnitTest`), 1 omitida.
+- Smoke test en el emulador `CampusTest`: gasto, transferencia, reembolso, fecha, cuenta, menú, plantillas, guardado y edición.
+
+---
+
 ## [0.16.3] - 2026-12-02
 
 Etiqueta `v0.16.3` · commit `765becc` ("fix(finance): correcciones de la auditoría UI/UX en Finanzas")

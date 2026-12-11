@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.3).
+    <!-- Notas de la versión actual para el diálogo "Novedades" (0.16.4).
          Texto plano, escrito para el usuario (sin etiquetas ni nombres de clases).
          Se actualiza en cada lanzamiento; el historial completo está en CHANGELOG.md. -->
 
     <string-array name="release_notes_current">
-        <item>El calendario de Finanzas ahora se abre a pantalla completa y muestra los montos en formato compacto.</item>
-        <item>Volvió el botón "Movimiento" en Finanzas, con mejor separación de la última tarjeta.</item>
-        <item>El resumen del mes muestra ingresos, gastos y balance, y las fechas de los próximos pagos se leen mejor.</item>
-        <item>Presupuestos ya no repite importes y añade un acceso directo para gestionar categorías.</item>
-        <item>Se corrigieron títulos de formularios, el idioma de las fechas y el contraste de los iconos de categoría.</item>
-        <item>Los chips de selección ahora se anuncian correctamente con lectores de pantalla.</item>
+        <item>El formulario de movimiento ahora cabe en una sola pantalla: gasto, ingreso, transferencia y reembolso, sin desplazarte.</item>
+        <item>Las categorías y las sugerencias de concepto se deslizan en una sola fila.</item>
+        <item>La fecha y la cuenta comparten una fila compacta, con sus menús de siempre.</item>
+        <item>El impacto del gasto se resume en una franja fina que aparece cuando escribes un monto.</item>
+        <item>Plantillas, "Seguir añadiendo", "Guardar como plantilla" y "Eliminar" están ahora en el menú de tres puntos.</item>
+        <item>Las plantillas se abren en una hoja inferior: tócalas para aplicarlas o mantén pulsado para eliminarlas.</item>
     </string-array>
 </resources>
