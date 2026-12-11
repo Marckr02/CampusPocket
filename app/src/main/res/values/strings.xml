@@ -184,6 +184,7 @@
     <string name="finance_transfer">Transferencia</string>
     <string name="finance_transfer_short">Transfer.</string>
     <string name="finance_refund">Reembolso</string>
+    <string name="finance_refund_short">Reemb.</string>
     <string name="finance_payment">Pago</string>
     <string name="finance_available_to_spend">Disponible para gastar</string>
     <string name="finance_current_balance">Balance actual</string>
@@ -307,6 +308,8 @@
     <string name="transaction_error_missing_description">Escribe una descripción</string>
     <string name="delete_transaction_confirm">¿Eliminar esta transacción?</string>
     <string name="templates_section">PLANTILLAS</string>
+    <string name="templates_title">Plantillas</string>
+    <string name="template_sheet_hint">Mantén pulsada una plantilla para eliminarla</string>
     <string name="last_used">Última usada</string>
     <string name="save_as_template">Guardar como plantilla</string>
     <string name="template_name">Nombre de la plantilla</string>
@@ -372,6 +375,8 @@
     <string name="transaction_category_search">Buscar categoría</string>
     <string name="transaction_categories_empty">No hay categorías que coincidan.</string>
     <string name="transaction_account_title">Cuenta</string>
+    <string name="transaction_account_choose">Elegir cuenta</string>
+    <string name="transaction_more_actions">Más acciones</string>
     <string name="transaction_accounts_empty">No hay cuentas disponibles.</string>
     <string name="transaction_description_suggestions">Usadas antes</string>
     <string name="keypad_double_zero_desc">Doble cero</string>

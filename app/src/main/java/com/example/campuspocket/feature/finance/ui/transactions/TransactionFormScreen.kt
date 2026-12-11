@@ -1,19 +1,17 @@
 package com.example.campuspocket.feature.finance.ui.transactions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,18 +21,20 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,7 +64,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -75,22 +74,26 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.campuspocket.R
 import com.example.campuspocket.core.designsystem.CampusNumeralHero
-import com.example.campuspocket.core.designsystem.components.CampusButton
-import com.example.campuspocket.core.designsystem.components.CampusButtonStyle
+import com.example.campuspocket.core.designsystem.ShapeControl
+import com.example.campuspocket.core.designsystem.ShapeIconTile
+import com.example.campuspocket.core.designsystem.ShapeImpactCard
 import com.example.campuspocket.core.designsystem.components.CampusChip
 import com.example.campuspocket.core.designsystem.components.CampusDatePickerDialog
 import com.example.campuspocket.core.designsystem.components.CampusDialog
+import com.example.campuspocket.core.designsystem.components.CampusMenu
+import com.example.campuspocket.core.designsystem.components.CampusMenuDivider
+import com.example.campuspocket.core.designsystem.components.CampusMenuItem
 import com.example.campuspocket.core.designsystem.components.CampusSelectField
 import com.example.campuspocket.core.designsystem.components.CampusSelectItem
 import com.example.campuspocket.core.designsystem.components.CampusTextField
 import com.example.campuspocket.core.designsystem.components.CampusTopBar
+import com.example.campuspocket.core.designsystem.components.RoundIconButton
 import com.example.campuspocket.core.designsystem.components.TransactionKeypadPanel
 import com.example.campuspocket.core.designsystem.components.TransactionTypeSelector
 import com.example.campuspocket.core.designsystem.components.rememberDiscardChangesGuard
+import com.example.campuspocket.core.designsystem.components.transactionTypeLabelRes
 import com.example.campuspocket.core.designsystem.extended
 import com.example.campuspocket.core.designsystem.formatMoneyOrHidden
-import com.example.campuspocket.core.designsystem.ShapeIconTile
-import com.example.campuspocket.core.designsystem.ShapeImpactCard
 import com.example.campuspocket.core.navigation.LocalSnackbarHost
 import com.example.campuspocket.core.navigation.showUndoSnackbar
 import com.example.campuspocket.core.util.Haptics
@@ -154,7 +157,8 @@ fun TransactionFormScreen(
     var accountSheet by remember { mutableStateOf<AccountSheetTarget?>(null) }
     var templateName by remember { mutableStateOf("") }
     var deleteInProgress by remember { mutableStateOf(false) }
-    val templateScroll = rememberScrollState()
+    var showOverflowMenu by remember { mutableStateOf(false) }
+    var showTemplateSheet by remember { mutableStateOf(false) }
     val requestBack = rememberDiscardChangesGuard(
         hasUnsavedChanges = state.hasUnsavedChanges &&
             !state.saved &&
@@ -198,7 +202,92 @@ fun TransactionFormScreen(
             title = stringResource(transactionTitleRes(state.type, state.isEditing)),
             onBack = requestBack,
             backContentDescription = stringResource(R.string.close),
-            backIcon = Icons.Filled.Close
+            backIcon = Icons.Filled.Close,
+            actions = {
+                Box {
+                    RoundIconButton(
+                        icon = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(R.string.transaction_more_actions),
+                        onClick = { showOverflowMenu = true }
+                    )
+                    CampusMenu(
+                        expanded = showOverflowMenu,
+                        onDismissRequest = { showOverflowMenu = false }
+                    ) {
+                        if (!state.isEditing && templates.isNotEmpty()) {
+                            CampusMenuItem(
+                                text = stringResource(R.string.templates_title),
+                                onClick = {
+                                    showOverflowMenu = false
+                                    showTemplateSheet = true
+                                }
+                            )
+                        }
+                        CampusMenuItem(
+                            text = stringResource(R.string.transaction_keep_adding),
+                            onClick = {
+                                showOverflowMenu = false
+                                viewModel.onToggleKeepAdding(!state.keepAdding)
+                            },
+                            leading = if (state.keepAdding) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        )
+                        if (state.isEditing) {
+                            CampusMenuDivider()
+                            if (state.type != TransactionType.TRANSFER) {
+                                CampusMenuItem(
+                                    text = stringResource(R.string.save_as_template),
+                                    enabled = state.amountCents > 0,
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        templateName = state.description.trim().ifBlank {
+                                            categories.firstOrNull { it.id == state.categoryId }?.name
+                                                ?: defaultTemplateName
+                                        }
+                                        showTemplateDialog = true
+                                    }
+                                )
+                            }
+                            CampusMenuItem(
+                                text = stringResource(R.string.delete),
+                                destructive = true,
+                                enabled = !deleteInProgress,
+                                onClick = {
+                                    showOverflowMenu = false
+                                    deleteInProgress = true
+                                    scope.launch {
+                                        val deleted = viewModel.deleteForUndo()
+                                        if (deleted == null) {
+                                            deleteInProgress = false
+                                            return@launch
+                                        }
+                                        val undone = snackbarHost.showUndoSnackbar(
+                                            message = deletedMessage,
+                                            actionLabel = undoLabel,
+                                            timeoutMillis = 5_000L
+                                        )
+                                        if (undone) {
+                                            viewModel.restore(deleted)
+                                            deleteInProgress = false
+                                        } else {
+                                            onDone()
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
         )
 
         if (!state.isLoaded) {
@@ -212,26 +301,14 @@ fun TransactionFormScreen(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp)
-                    .padding(top = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(top = 4.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 TransactionTypeSelector(
                     selectedType = state.type,
                     onTypeChange = viewModel::onTypeChange,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                if (!state.isEditing && templates.isNotEmpty()) {
-                    TemplatesRow(
-                        templates = templates,
-                        scrollState = templateScroll,
-                        onApply = viewModel::applyTemplate,
-                        onDelete = { template ->
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            viewModel.deleteTemplate(template)
-                        }
-                    )
-                }
 
                 AmountSection(
                     state = state,
@@ -268,8 +345,8 @@ fun TransactionFormScreen(
                 }
 
                 if (state.type == TransactionType.TRANSFER) {
-                    AccountSection(
-                        title = stringResource(R.string.withdrawal_from),
+                    CompactAccountSelector(
+                        label = stringResource(R.string.withdrawal_from),
                         balances = accountBalances,
                         selectedId = state.accountId,
                         errorRes = if (state.error == TransactionError.MISSING_ACCOUNT) {
@@ -277,12 +354,11 @@ fun TransactionFormScreen(
                         } else {
                             null
                         },
-                        lastUsed = false,
-                        onSelect = viewModel::onAccountChange,
-                        onMore = { accountSheet = AccountSheetTarget.SOURCE }
+                        onOpen = { accountSheet = AccountSheetTarget.SOURCE },
+                        modifier = Modifier.fillMaxWidth()
                     )
-                    AccountSection(
-                        title = stringResource(R.string.withdrawal_to),
+                    CompactAccountSelector(
+                        label = stringResource(R.string.withdrawal_to),
                         balances = accountBalances,
                         selectedId = state.targetAccountId,
                         errorRes = when (state.error) {
@@ -292,80 +368,40 @@ fun TransactionFormScreen(
                                 R.string.dialog_transfer_same_account
                             else -> null
                         },
-                        lastUsed = false,
-                        onSelect = viewModel::onTargetAccountChange,
-                        onMore = { accountSheet = AccountSheetTarget.TARGET }
+                        onOpen = { accountSheet = AccountSheetTarget.TARGET },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    DateSelector(
+                        date = state.date,
+                        onDateChange = viewModel::onDateChange,
+                        onChooseDate = { showDatePicker = true },
+                        modifier = Modifier.fillMaxWidth(0.5f)
                     )
                 } else {
-                    AccountSection(
-                        title = stringResource(R.string.transaction_account_title),
-                        balances = accountBalances,
-                        selectedId = state.accountId,
-                        errorRes = if (state.error == TransactionError.MISSING_ACCOUNT) {
-                            R.string.transaction_error_missing_account
-                        } else {
-                            null
-                        },
-                        lastUsed = false,
-                        onSelect = viewModel::onAccountChange,
-                        onMore = { accountSheet = AccountSheetTarget.SOURCE }
-                    )
-                }
-
-                DateSection(
-                    date = state.date,
-                    onDateChange = viewModel::onDateChange,
-                    onChooseDate = { showDatePicker = true }
-                )
-
-                ExtrasSection(
-                    state = state,
-                    onToggleKeepAdding = viewModel::onToggleKeepAdding
-                )
-
-                if (state.isEditing && state.type != TransactionType.TRANSFER) {
-                    CampusButton(style = CampusButtonStyle.SECONDARY, 
-                        text = stringResource(R.string.save_as_template),
-                        onClick = {
-                            templateName = state.description.trim().ifBlank {
-                                categories.firstOrNull { it.id == state.categoryId }?.name
-                                    ?: defaultTemplateName
-                            }
-                            showTemplateDialog = true
-                        },
-                        enabled = state.amountCents > 0,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (state.isEditing) {
-                    CampusButton(
-                        text = stringResource(R.string.delete),
-                        onClick = {
-                            if (deleteInProgress) return@CampusButton
-                            deleteInProgress = true
-                            scope.launch {
-                                val deleted = viewModel.deleteForUndo()
-                                if (deleted == null) {
-                                    deleteInProgress = false
-                                    return@launch
-                                }
-                                val undone = snackbarHost.showUndoSnackbar(
-                                    message = deletedMessage,
-                                    actionLabel = undoLabel,
-                                    timeoutMillis = 5_000L
-                                )
-                                if (undone) {
-                                    viewModel.restore(deleted)
-                                    deleteInProgress = false
-                                } else {
-                                    onDone()
-                                }
-                            }
-                        },
-                        style = CampusButtonStyle.DESTRUCTIVE,
-                        enabled = !deleteInProgress,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        DateSelector(
+                            date = state.date,
+                            onDateChange = viewModel::onDateChange,
+                            onChooseDate = { showDatePicker = true },
+                            modifier = Modifier.weight(0.38f)
+                        )
+                        CompactAccountSelector(
+                            label = stringResource(R.string.transaction_account_title),
+                            balances = accountBalances,
+                            selectedId = state.accountId,
+                            errorRes = if (state.error == TransactionError.MISSING_ACCOUNT) {
+                                R.string.transaction_error_missing_account
+                            } else {
+                                null
+                            },
+                            onOpen = { accountSheet = AccountSheetTarget.SOURCE },
+                            modifier = Modifier.weight(0.62f)
+                        )
+                    }
                 }
             }
 
@@ -456,6 +492,21 @@ fun TransactionFormScreen(
             onDismiss = { accountSheet = null }
         )
     }
+
+    if (showTemplateSheet) {
+        TemplateSheet(
+            templates = templates,
+            onApply = { template ->
+                viewModel.applyTemplate(template)
+                showTemplateSheet = false
+            },
+            onDelete = { template ->
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                viewModel.deleteTemplate(template)
+            },
+            onDismiss = { showTemplateSheet = false }
+        )
+    }
 }
 
 private fun transactionTitleRes(type: TransactionType, isEditing: Boolean): Int = when (type) {
@@ -481,31 +532,72 @@ private fun transactionTitleRes(type: TransactionType, isEditing: Boolean): Int 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun TemplatesRow(
+private fun TemplateSheet(
     templates: List<TransactionTemplate>,
-    scrollState: androidx.compose.foundation.ScrollState,
     onApply: (TransactionTemplate) -> Unit,
-    onDelete: (TransactionTemplate) -> Unit
+    onDelete: (TransactionTemplate) -> Unit,
+    onDismiss: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.templates_section),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Row(
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(scrollState),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Text(
+                text = stringResource(R.string.templates_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.template_sheet_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             templates.forEach { template ->
-                TemplateChip(
-                    template = template,
-                    onClick = { onApply(template) },
-                    onLongClick = { onDelete(template) }
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clip(ShapeIconTile)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClickLabel = null,
+                            onLongClickLabel = stringResource(R.string.template_delete_action),
+                            onLongClick = { onDelete(template) },
+                            onClick = { onApply(template) }
+                        )
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = template.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = formatMoneyOrHidden(template.amountCents),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = stringResource(transactionTypeLabelRes(template.type)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
@@ -516,14 +608,13 @@ private fun AmountSection(
     state: TransactionFormUiState,
     impact: TransactionImpact
 ) {
-    val ext = MaterialTheme.extended
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = "$ ${state.amountDisplay}",
+            text = "$" + state.amountDisplay,
             style = CampusNumeralHero.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -542,8 +633,8 @@ private fun AmountSection(
         }
 
         val pace = impact.pace
-        if (pace != null) {
-            TransactionImpactCard(
+        if (pace != null && state.amountCents > 0) {
+            TransactionImpactLine(
                 text = stringResource(
                     R.string.transaction_impact_below,
                     formatPercent(pace.realPct),
@@ -576,77 +667,66 @@ private fun AmountSection(
 }
 
 @Composable
-private fun TransactionImpactCard(
+private fun TransactionImpactLine(
     text: String,
     spentFraction: Float,
     expectedFraction: Float,
     over: Boolean
 ) {
     val ext = MaterialTheme.extended
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .heightIn(min = 58.dp)
             .clip(ShapeImpactCard)
             .background(ext.limeSoft)
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .width(4.dp)
-                .fillMaxHeight()
-                .background(ext.inkIndicator)
-        )
         Row(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Icon(
                 imageVector = if (over) Icons.Filled.Warning else Icons.Filled.CheckCircle,
                 contentDescription = null, // decorativo: el texto contiguo describe el estado
                 tint = if (over) ext.danger else ext.onLimeSoft,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ext.onLimeSoft
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = ext.onLimeSoft,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Canvas(modifier = Modifier.fillMaxWidth().height(3.dp)) {
+            val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+            drawRoundRect(
+                color = ext.onLimeSoft.copy(alpha = 0.18f),
+                cornerRadius = radius
+            )
+            if (spentFraction > 0f) {
+                drawRoundRect(
+                    color = ext.inkIndicator,
+                    size = Size(size.width * spentFraction.coerceIn(0f, 1f), size.height),
+                    cornerRadius = radius
                 )
-                Spacer(Modifier.height(6.dp))
-                Canvas(modifier = Modifier.fillMaxWidth().height(5.dp)) {
-                    val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
-                    drawRoundRect(
-                        color = ext.onLimeSoft.copy(alpha = 0.18f),
-                        cornerRadius = radius
-                    )
-                    if (spentFraction > 0f) {
-                        drawRoundRect(
-                            color = ext.inkIndicator,
-                            size = Size(size.width * spentFraction.coerceIn(0f, 1f), size.height),
-                            cornerRadius = radius
-                        )
-                    }
-                    val markerX = (size.width * expectedFraction.coerceIn(0f, 1f))
-                        .coerceIn(2.dp.toPx(), size.width - 2.dp.toPx())
-                    drawLine(
-                        color = ext.inkIndicator,
-                        start = androidx.compose.ui.geometry.Offset(markerX, 0f),
-                        end = androidx.compose.ui.geometry.Offset(markerX, size.height),
-                        strokeWidth = 2.dp.toPx(),
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round
-                    )
-                }
             }
+            val markerX = (size.width * expectedFraction.coerceIn(0f, 1f))
+                .coerceIn(2.dp.toPx(), size.width - 2.dp.toPx())
+            drawLine(
+                color = ext.inkIndicator,
+                start = androidx.compose.ui.geometry.Offset(markerX, 0f),
+                end = androidx.compose.ui.geometry.Offset(markerX, size.height),
+                strokeWidth = 2.dp.toPx(),
+                cap = androidx.compose.ui.graphics.StrokeCap.Round
+            )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CategorySection(
     categories: List<Category>,
@@ -658,47 +738,55 @@ private fun CategorySection(
 ) {
     val view = LocalView.current
     val suggestedLabel = stringResource(R.string.transaction_category_suggested)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(stringResource(R.string.transaction_category_title))
-        FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            visibleCategories(categories, habits, selectedId).forEach { category ->
-                val isSuggested = habits.suggestedCategoryId == category.id
-                CampusChip(
-                    label = category.name,
-                    selected = category.id == selectedId,
-                    onClick = {
-                        category.id?.let {
-                            Haptics.tick(view)
-                            onSelect(it)
-                        }
-                    },
-                    leading = { CategoryDot(category.colorArgb) },
-                    role = Role.RadioButton,
-                    semanticLabel = if (isSuggested) {
-                        "${category.name}, $suggestedLabel"
-                    } else {
-                        null
-                    }
-                )
-            }
-            CampusChip(
-                label = stringResource(R.string.transaction_category_more),
-                selected = false,
-                onClick = onMore
-            )
-        }
+    val visible = remember(categories, habits, selectedId) {
+        visibleCategories(categories, habits, selectedId)
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(selectedId, visible) {
+        val index = visible.indexOfFirst { it.id == selectedId }
+        if (index >= 0) listState.animateScrollToItem(index)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (categories.isEmpty()) {
             Text(
                 text = stringResource(R.string.transaction_categories_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        } else {
+            LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(visible, key = { it.id ?: it.name }) { category ->
+                    val isSuggested = habits.suggestedCategoryId == category.id
+                    CampusChip(
+                        label = category.name,
+                        selected = category.id == selectedId,
+                        onClick = {
+                            category.id?.let {
+                                Haptics.tick(view)
+                                onSelect(it)
+                            }
+                        },
+                        leading = { CategoryDot(category.colorArgb) },
+                        role = Role.RadioButton,
+                        semanticLabel = if (isSuggested) {
+                            "${category.name}, $suggestedLabel"
+                        } else {
+                            null
+                        }
+                    )
+                }
+                item(key = "more") {
+                    CampusChip(
+                        label = stringResource(R.string.transaction_category_more),
+                        selected = false,
+                        onClick = onMore
+                    )
+                }
+            }
         }
         when (error) {
             TransactionError.MISSING_CATEGORY -> ErrorText(R.string.transaction_error_missing_category)
@@ -747,121 +835,188 @@ private fun RefundSection(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccountSection(
-    title: String,
+private fun CompactAccountSelector(
+    label: String,
     balances: List<AccountBalance>,
     selectedId: Long?,
     errorRes: Int?,
-    lastUsed: Boolean,
-    onSelect: (Long) -> Unit,
-    onMore: () -> Unit
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val view = LocalView.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(title)
-        if (balances.isEmpty()) {
-            Text(
-                text = stringResource(R.string.transaction_accounts_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        } else {
-            FlowRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                visibleBalances(balances, selectedId).forEach { balance ->
-                    val account = balance.account
-                    CampusChip(
-                        label = stringResource(
-                            R.string.transaction_account_balance,
-                            account.name,
-                            formatMoneyOrHidden(balance.balanceCents)
-                        ),
-                        selected = account.id == selectedId,
-                        onClick = {
-                            account.id?.let {
-                                Haptics.tick(view)
-                                onSelect(it)
-                            }
-                        },
-                        leading = { CategoryDot(account.colorArgb) },
-                        role = Role.RadioButton,
-                        modifier = Modifier.heightIn(min = 52.dp)
-                    )
-                }
-                if (balances.size > visibleBalances(balances, selectedId).size) {
-                    CampusChip(
-                        label = stringResource(R.string.transaction_category_more),
-                        selected = false,
-                        onClick = onMore
-                    )
-                }
+    val ext = MaterialTheme.extended
+    val selected = balances.firstOrNull { it.account.id == selectedId }
+    val value = selected?.let { balance ->
+        stringResource(
+            R.string.transaction_account_balance,
+            balance.account.name,
+            formatMoneyOrHidden(balance.balanceCents)
+        )
+    } ?: stringResource(R.string.transaction_account_choose)
+    val borderColor = if (errorRes != null) {
+        MaterialTheme.colorScheme.error
+    } else {
+        ext.controlLine
+    }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clip(ShapeControl)
+                .border(1.dp, borderColor, ShapeControl)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (selected == null) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null, // decorativo: el campo ya describe la acción
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
         }
-        if (lastUsed) LastUsedLabel()
         errorRes?.let { ErrorText(it) }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DateSection(
+private fun DateSelector(
     date: LocalDate,
     onDateChange: (LocalDate) -> Unit,
-    onChooseDate: () -> Unit
+    onChooseDate: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val view = LocalView.current
+    var expanded by remember { mutableStateOf(false) }
     val today = LocalDate.now()
     val yesterday = today.minusDays(1)
     val isOther = date != today && date != yesterday
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(stringResource(R.string.transaction_date))
-        FlowRow(
+    val value = when {
+        date == today -> stringResource(R.string.transaction_date_today)
+        date == yesterday -> stringResource(R.string.transaction_date_yesterday)
+        else -> DATE_FORMATTER.format(date)
+    }
+    Box(modifier = modifier) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .heightIn(min = 52.dp)
+                .clip(ShapeControl)
+                .border(1.dp, MaterialTheme.extended.controlLine, ShapeControl)
+                .clickable(role = Role.Button) { expanded = true }
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            CampusChip(
-                label = stringResource(R.string.transaction_date_today),
-                selected = date == today,
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.transaction_date),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null, // decorativo: el campo ya describe la acción
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        CampusMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            CampusMenuItem(
+                text = stringResource(R.string.transaction_date_today),
                 onClick = {
                     Haptics.tick(view)
                     onDateChange(today)
+                    expanded = false
                 },
-                role = Role.RadioButton
+                leading = if (date == today) {
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.extended.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                } else {
+                    null
+                }
             )
-            CampusChip(
-                label = stringResource(R.string.transaction_date_yesterday),
-                selected = date == yesterday,
+            CampusMenuItem(
+                text = stringResource(R.string.transaction_date_yesterday),
                 onClick = {
                     Haptics.tick(view)
                     onDateChange(yesterday)
+                    expanded = false
                 },
-                role = Role.RadioButton
-            )
-            CampusChip(
-                label = if (isOther) {
-                    DATE_FORMATTER.format(date)
+                leading = if (date == yesterday) {
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.extended.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 } else {
-                    stringResource(R.string.transaction_date_choose)
+                    null
+                }
+            )
+            CampusMenuItem(
+                text = stringResource(R.string.transaction_date_choose),
+                onClick = {
+                    expanded = false
+                    onChooseDate()
                 },
-                selected = isOther,
-                onClick = onChooseDate,
-                role = Role.RadioButton
+                leading = if (isOther) {
+                    {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.extended.accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                } else {
+                    null
+                }
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DescriptionSection(
     state: TransactionFormUiState,
@@ -874,7 +1029,7 @@ private fun DescriptionSection(
         TransactionType.INCOME -> R.string.transaction_description_income
         else -> R.string.transaction_description_optional
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CampusTextField(
             value = state.description,
             onValueChange = onDescriptionChange,
@@ -885,43 +1040,21 @@ private fun DescriptionSection(
             ErrorText(R.string.transaction_error_missing_description)
         }
         if (suggestions.isNotEmpty()) {
-            FlowRow(
+            LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                suggestions.forEach { suggestion ->
+                items(suggestions) { suggestion ->
                     val chipLabel = suggestion.description.orEmpty().let {
                         if (it.length > 28) it.take(27) + "…" else it
                     }
-                    CampusChip(label = chipLabel, selected = false, onClick = { onApplySuggestion(suggestion) })
+                    CampusChip(
+                        label = chipLabel,
+                        selected = false,
+                        onClick = { onApplySuggestion(suggestion) }
+                    )
                 }
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ExtrasSection(
-    state: TransactionFormUiState,
-    onToggleKeepAdding: (Boolean) -> Unit
-) {
-    val view = LocalView.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CampusChip(
-                label = stringResource(R.string.transaction_keep_adding),
-                selected = state.keepAdding,
-                onClick = {
-                    Haptics.tick(view)
-                    onToggleKeepAdding(!state.keepAdding)
-                }
-            )
         }
     }
 }
@@ -1141,16 +1274,6 @@ private fun AccountSheet(
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text.uppercase(Money.DEFAULT_LOCALE),
-        style = com.example.campuspocket.core.designsystem.CampusOverline,
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.semantics { heading() }
-    )
-}
-
-@Composable
 private fun ErrorText(resId: Int) {
     Text(
         text = stringResource(resId),
@@ -1185,47 +1308,8 @@ private fun visibleCategories(
     return ids.mapNotNull { byId[it] }.take(5)
 }
 
-private fun visibleBalances(
-    balances: List<AccountBalance>,
-    selectedId: Long?
-): List<AccountBalance> {
-    val limit = if (balances.size > 3) 2 else 3
-    val selected = balances.firstOrNull { it.account.id == selectedId }
-    return buildList {
-        selected?.let(::add)
-        balances.forEach { balance ->
-            if (size < limit && none { it.account.id == balance.account.id }) add(balance)
-        }
-    }.take(limit)
-}
-
 private fun formatPercent(value: BigDecimal): String =
     value.setScale(1, RoundingMode.HALF_UP).toPlainString().replace('.', ',') + " %"
-
-@Composable
-private fun TemplateChip(
-    template: TransactionTemplate,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit
-) {
-    CampusChip(
-        label = "${template.name} · ${formatMoneyOrHidden(template.amountCents)}",
-        selected = false,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        onLongClickLabel = stringResource(R.string.template_delete_action)
-    )
-}
-
-@Composable
-private fun LastUsedLabel() {
-    Text(
-        text = stringResource(R.string.last_used),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp)
-    )
-}
 
 @Composable
 @Preview(name = "TransactionFormScreen", showBackground = true)

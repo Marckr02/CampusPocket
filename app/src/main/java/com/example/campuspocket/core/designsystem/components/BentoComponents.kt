@@ -443,7 +443,9 @@ fun CampusChip(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     role: Role = Role.Checkbox,
-    semanticLabel: String? = null
+    semanticLabel: String? = null,
+    showSelectedIcon: Boolean = true,
+    horizontalPadding: Dp = 14.dp
 ) {
     val ext = MaterialTheme.extended
     val motion = LocalMotion.current
@@ -494,11 +496,11 @@ fun CampusChip(
                 .clip(ShapeChip)
                 .background(container)
                 .border(1.dp, border, ShapeChip)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = horizontalPadding, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            if (selected) {
+            if (selected && showSelectedIcon) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null, // decorativo: la etiqueta contigua describe la accion

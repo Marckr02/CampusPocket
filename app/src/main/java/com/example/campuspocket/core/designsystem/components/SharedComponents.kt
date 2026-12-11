@@ -915,7 +915,9 @@ fun TransactionTypeSelector(
                 selected = type == selectedType,
                 onClick = { onTypeChange(type) },
                 role = Role.RadioButton,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                showSelectedIcon = false,
+                horizontalPadding = 8.dp
             )
         }
     }
@@ -931,6 +933,7 @@ internal fun transactionTypeLabelRes(type: TransactionType): Int = when (type) {
 /** Etiqueta corta para el selector de tipo: "Transferencia" no cabe en 4 chips. */
 internal fun transactionTypeSelectorLabelRes(type: TransactionType): Int = when (type) {
     TransactionType.TRANSFER -> R.string.finance_transfer_short
+    TransactionType.REFUND -> R.string.finance_refund_short
     else -> transactionTypeLabelRes(type)
 }
 
